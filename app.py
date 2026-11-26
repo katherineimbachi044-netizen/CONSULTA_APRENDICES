@@ -178,23 +178,15 @@ def aprendices_adso_certificados():
 
     return jsonify(list(resultado))
 
-#  Aprendices por ficha en estado Por certificar
+# Aprendices por ficha en estado Por certificar
 
 @app.route("/api/aprendices/ficha/<int:ficha>/por-certificar/<int:cantidad>", methods=["GET"])
 def aprendices_por_certificar(ficha, cantidad):
-    print("Ficha consultada:", ficha)
-    print(
-        "Total de aprendices en la ficha:",
-        aprendices.count_documents({"FICHA": ficha})
-    )
-    print(
-        "Estados de los aprendices:",
-        aprendices.distinct("ESTADO_APRENDIZ", {"FICHA": ficha})
-    )
+
     resultado = aprendices.find(
         {
             "FICHA": ficha,
-            "ESTADO_APRENDIZ": "Por certificar"
+            "ESTADO_APRENDIZ": re.compile("^Por certificar$", re.IGNORECASE)
         },
         {
             "_id": 0,
@@ -206,6 +198,7 @@ def aprendices_por_certificar(ficha, cantidad):
             "SEGUNDO_APELLIDO": 1
         }
     ).sort("PRIMER_APELLIDO", -1).limit(cantidad)
+
     return jsonify(list(resultado))
 
 # Aprendices con estado de ficha Terminada por unificación
