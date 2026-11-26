@@ -19,11 +19,11 @@ cliente = MongoClient(os.getenv("MONGO_URI"))
 
 # Nombre de mi base de datos
 
-db = cliente["CURSOS_CTPI_2026-TU_KATHERINE"]
+db = cliente["CURSOS_CTPI_2026_KATHERINE"]
 
 # Nombre de mi coleccion
 
-aprendices = db["APRENDICES_TU_BENAVIDES"]
+aprendices = db["APRENDICES_BENAVIDES"]
 
 
 # Identificar los nombre de las columnas csv
@@ -344,3 +344,8 @@ def programas_complementaria_virtual():
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
+    
+    
+print("Base de datos:", db.name)
+print("Colección:", aprendices.name)
+print("Cantidad:", aprendices.count_documents({}))    
