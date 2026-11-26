@@ -178,32 +178,56 @@ def aprendices_adso_certificados():
 
     return jsonify(list(resultado))
 
-# Aprendices con estado de ficha Terminada por unificación
+#  Aprendices por ficha en estado Por certificar
 
-@app.route("/api/aprendices/ficha-unificada", methods=["GET"])
-def ficha_unificada():
-    campos = obtener_campos()
-
-    filtro = buscar_estado(
-        campos["estado_ficha"],
-        "TERMINADA POR UNIFICACION"
+@app.route("/api/aprendices/ficha/<int:ficha>/por-certificar/<int:cantidad>", methods=["GET"])
+def aprendices_por_certificar(ficha, cantidad):
+    print("Ficha consultada:", ficha)
+    print(
+        "Total de aprendices en la ficha:",
+        aprendices.count_documents({"FICHA": ficha})
     )
-
-    resultado = list(aprendices.find(
-        filtro,
+    print(
+        "Estados de los aprendices:",
+        aprendices.distinct("ESTADO_APRENDIZ", {"FICHA": ficha})
+    )
+    resultado = aprendices.find(
+        {
+            "FICHA": ficha,
+            "ESTADO_APRENDIZ": "Por certificar"
+        },
         {
             "_id": 0,
-            campos["ficha"]: 1,
-            campos["identificacion"]: 1,
-            campos["nombre"]: 1,
-            campos["primer_apellido"]: 1,
-            campos["segundo_apellido"]: 1
+            "FICHA": 1,
+            "PROGRAMA": 1,
+            "NUMERO_DOCUMENTO": 1,
+            "NOMBRE": 1,
+            "PRIMER_APELLIDO": 1,
+            "SEGUNDO_APELLIDO": 1
         }
-    ))
+    ).sort("PRIMER_APELLIDO", -1).limit(cantidad)
+    return jsonify(list(resultado))
 
-    return jsonify(resultado)
+# Aprendices con estado de ficha Terminada por unificación
 
+@app.route("/api/aprendices/fichas/unificacion", methods=["GET"])
+def aprendices_unificacion():
 
+    resultado = aprendices.find(
+        {
+            "ESTADO_FICHA": "Terminada por unificación"
+        },
+        {
+            "_id": 0,
+            "FICHA": 1,
+            "NUMERO_DOCUMENTO": 1,
+            "NOMBRE": 1,
+            "PRIMER_APELLIDO": 1,
+            "SEGUNDO_APELLIDO": 1
+        }
+    )
+
+    return jsonify(list(resultado))
 
 # Aprendices del programa Visualización de Datos usando Power BI
 
@@ -312,6 +336,4 @@ def programas_complementaria_virtual():
 if __name__ == "__main__":
     app.run(debug=False, use_reloader=False, port=5000)
     
-# Consultar programas que existen en MongoDB
-for dato in aprendices.find({}, {"_id": 0, "PROGRAMA": 1}).limit(20):
-    print(dato)    
+  
